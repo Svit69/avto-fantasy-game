@@ -18,10 +18,10 @@ export class TelegramFeedbackView {
   renderDelivered(chatId) {
     return this.#message(chatId, "Сообщение отправлено администрации. Ответ придёт сюда, в Telegram.");
   }
-
   renderAdminNotification(chatId, feedback) {
     const text = `Новое обращение\n\nМенеджер: ${feedback.name}\nTelegram ID: ${feedback.userId}\n\n${feedback.text}`;
-    return this.#message(chatId, text, [[{ text: "Ответить", callback_data: `feedback:reply:${feedback.chatId}` }]]);
+    return this.#message(chatId, text, [[{ text: "Ответить", callback_data: `feedback:reply:${feedback.chatId}` }],
+      [{ text: "Отправить вход в браузере", callback_data: `feedback:browser:${feedback.userId}` }]]);
   }
 
   renderAdminReplyPrompt(chatId) {

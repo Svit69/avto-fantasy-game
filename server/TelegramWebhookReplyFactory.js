@@ -18,7 +18,7 @@ export class TelegramWebhookReplyFactory {
   }
 
   createMiniAppMessage(chatId, appUrl) {
-    return { method: "sendMessage", chat_id: chatId, text: "Регистрация завершена. Кнопки ниже останутся под рукой.",
+    return { method: "sendMessage", chat_id: chatId, text: "Меню обновлено. Для входа также можно отправить /app, для входа через браузер — /browser.",
       reply_markup: this.#createPersistentKeyboard(appUrl, false) };
   }
 
@@ -28,7 +28,7 @@ export class TelegramWebhookReplyFactory {
 
   #createMainKeyboard(appUrl, includeContactRequest) {
     const rows = includeContactRequest ? [[{ text: "Поделиться номером", request_contact: true }]] : [];
-    return [...rows, [{ text: "Открыть приложение", web_app: { url: appUrl } }, { text: "Как считаются очки" }],
+    return [...rows, [{ text: "Открыть приложение" }, { text: "Как считаются очки" }],
       [{ text: "Обратная связь" }, { text: "Не открывается приложение" }]];
   }
 

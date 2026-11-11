@@ -1,12 +1,15 @@
+import { BrowserSessionState } from "./BrowserSessionState.js";
+import { TelegramLaunchContextReader } from "./TelegramLaunchContextReader.js";
+
 export class RequestAuthorizationHeaderFactory {
   constructor(webTokenKey = "avto-fantasy-web-login") {
     this.webTokenKey = webTokenKey;
   }
 
   createAuthorizationHeaders() {
-    const webToken = sessionStorage.getItem(this.webTokenKey);
+    const webToken = new BrowserSessionState().readValue(this.webTokenKey);
     if (webToken) return { "x-web-login": webToken };
-    const telegramInitData = window.Telegram?.WebApp?.initData;
+    const telegramInitData = new TelegramLaunchContextReader().readInitData();
     return telegramInitData ? { "x-telegram-init-data": telegramInitData } : {};
   }
 

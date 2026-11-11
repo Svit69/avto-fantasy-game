@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { createTelegramDesktopFixture } from "./telegram-desktop-test-fixture.js";
+import { TelegramWebhookReplyFactory } from "./TelegramWebhookReplyFactory.js";
+
+const fixture = createTelegramDesktopFixture();
+const reply = await fixture.router.createReply(fixture.message("/start"));
+const menu = fixture.messages[0];
+assert.ok(menu.reply_markup.keyboard.flat().some((button) => button.text === "Открыть приложение"));
+assert.ok(menu.reply_markup.keyboard.flat().every((button) => !button.web_app));
+const buttons = reply.reply_markup.inline_keyboard.flat();
+assert.equal(new URL(buttons[0].web_app.url).searchParams.get("web_login"), null);
+const browserUrl = buttons.find((button) => button.url).url;
+assert.equal(fixture.tokenService.verifyToken(new URL(browserUrl).searchParams.get("web_login")).userId, "2");
+assert.ok(reply.text.includes(browserUrl)); assert.ok(reply.text.includes("/browser"));
+const previous = fixture.messages.length;
+assert.ok((await fixture.router.createReply(fixture.message("Открыть приложение"))).reply_markup.inline_keyboard);
+assert.equal(fixture.messages.length, previous);
+await fixture.router.createReply(fixture.message("/app")); assert.equal(fixture.messages.length, previous + 1);
+const direct = await fixture.router.createReply(fixture.message("/browser"));
+assert.equal(direct.chat_id, "2"); assert.ok(direct.text.includes(direct.reply_markup.inline_keyboard[0][0].url));
+assert.match((await fixture.router.createReply(fixture.message("/browser", 3))).text, /регистрацию/);
+assert.ok(!(await fixture.router.createReply(fixture.message("/browser", 2, -100))).text.includes("web_login"));
+fixture.support.feedbackController.stateStore.waitForUserMessage(2, 2);
+assert.ok((await fixture.router.createReply(fixture.message("/browser"))).reply_markup.inline_keyboard);
+assert.equal(fixture.support.feedbackController.stateStore.consumeState(2), null);
+const legacy = new TelegramWebhookReplyFactory().createMiniAppMessage(2, "https://example.com/?web_login=expired");
+assert.ok(!JSON.stringify(legacy).includes("expired"));
+console.log("Telegram plain Desktop menu, independent inline launch, raw browser link and reserved commands self-test passed");

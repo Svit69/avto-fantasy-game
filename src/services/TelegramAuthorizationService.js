@@ -2,6 +2,8 @@ import { AuthProfileCache } from "./AuthProfileCache.js";
 import { CapacityAwareApiRequest } from "./CapacityAwareApiRequest.js";
 import { TelegramProfileFormatter } from "./TelegramProfileFormatter.js";
 import { WebLoginAuthorizationService } from "./WebLoginAuthorizationService.js";
+import { BrowserSessionState } from "./BrowserSessionState.js";
+import { TelegramLaunchContextReader } from "./TelegramLaunchContextReader.js";
 
 export class TelegramAuthorizationService {
   constructor(profileCache = new AuthProfileCache(), formatter = new TelegramProfileFormatter(), webLoginService = new WebLoginAuthorizationService(profileCache)) {
@@ -11,13 +13,15 @@ export class TelegramAuthorizationService {
   async verifyAuthorization() {
     const webLoginStatus = await this.webLoginService.verifyAuthorizationFromUrl();
     if (webLoginStatus) return webLoginStatus;
-    const cachedProfile = sessionStorage.getItem("avto-fantasy-web-login") && this.profileCache.loadProfile();
-    if (cachedProfile?.userId) return { authorized: true, profile: cachedProfile };
     const webApp = window.Telegram?.WebApp;
-    webApp?.ready();
+    try { webApp?.ready?.(); } catch {}
     const telegramProfile = this.formatter.createProfileFromTelegramUser(webApp?.initDataUnsafe?.user);
-    if (!webApp?.initData) return { authorized: false, reason: "no_telegram_context", profile: telegramProfile };
-    return this.#requestVerifiedProfile(webApp.initData, telegramProfile);
+    const initData = new TelegramLaunchContextReader().readInitData();
+    if (initData) {
+      new BrowserSessionState().removeValue("avto-fantasy-web-login");
+      return this.#requestVerifiedProfile(initData, telegramProfile);
+    }
+    return await this.webLoginService.verifyStoredAuthorization?.() || { authorized: false, reason: "no_telegram_context", profile: telegramProfile };
   }
 
   async #requestVerifiedProfile(initData, telegramProfile) {

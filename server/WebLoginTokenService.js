@@ -10,16 +10,19 @@ export class WebLoginTokenService {
   }
 
   createToken(userId, now = Date.now()) {
+    if (!this.hasSecret()) throw new Error("web_login_secret_missing");
     const payload = this.#encode({ userId: String(userId), exp: now + this.ttlMs });
     return `${payload}.${this.#sign(payload)}`;
   }
 
   verifyToken(token, now = Date.now()) {
     try {
-      const [payload, signature] = String(token || "").split(".");
-      if (!payload || !signature || this.#sign(payload) !== signature) return null;
+      const [payload, signature, extra] = String(token || "").split(".");
+      if (!this.hasSecret() || !payload || !signature || extra !== undefined) return null;
+      const expected = Buffer.from(this.#sign(payload)); const actual = Buffer.from(signature);
+      if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
       const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-      return Number(data.exp) >= now ? data : null;
+      return typeof data.userId === "string" && data.userId && Number.isFinite(data.exp) && data.exp >= now ? data : null;
     } catch { return null; }
   }
 

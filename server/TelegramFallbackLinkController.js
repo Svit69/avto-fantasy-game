@@ -1,6 +1,7 @@
+import { TelegramBrowserAccessService } from "./TelegramBrowserAccessService.js";
 export class TelegramFallbackLinkController {
-  constructor({ appUrl, userRepository, tokenService, view }) {
-    Object.assign(this, { appUrl, userRepository, tokenService, view });
+  constructor(options) {
+    Object.assign(this, options); this.browserAccessService = options.browserAccessService || new TelegramBrowserAccessService(options);
   }
 
   async createReply(update) {
@@ -19,19 +20,11 @@ export class TelegramFallbackLinkController {
   }
 
   async #createLinkMessage(chatId, userId) {
-    const user = await this.userRepository.findUserById(userId);
-    if (user?.status !== "active") return this.view.renderRegistrationRequired(chatId);
-    const token = this.tokenService.createToken(user.id);
-    return this.view.renderFallbackLink(chatId, this.#createWebLoginUrl(token));
-  }
-
-  #createWebLoginUrl(token) {
-    const url = new URL(this.appUrl);
-    url.searchParams.set("web_login", token);
-    return url.toString();
+    if (String(chatId) !== String(userId)) return { method: "sendMessage", chat_id: chatId, text: "Для личной ссылки напишите /browser в личном чате с ботом." };
+    return await this.browserAccessService.createAccessMessage(userId) || this.view.renderRegistrationRequired(chatId);
   }
 
   #isFallbackRequest(text = "") {
-    return text.trim().toLowerCase() === "не открывается приложение";
+    return /^(?:не открывается приложение|\/browser(?:@\w+)?)$/iu.test(text.trim());
   }
 }

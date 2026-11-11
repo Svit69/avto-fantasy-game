@@ -21,7 +21,7 @@ export class TelegramAuthController {
   }
 
   async #handleWebLoginRequest(request, response) {
-    const token = new URL(request.url, `http://${request.headers.host}`).searchParams.get("web_login");
+    const token = request.headers["x-web-login"] || new URL(request.url, `http://${request.headers.host}`).searchParams.get("web_login");
     const payload = this.webLoginTokenService.verifyToken(token);
     const user = payload && await this.userRepository.findUserById(payload.userId);
     if (user?.status !== "active") return this.jsonResponder.sendJson(response, 401, { error: "invalid_web_login" });
