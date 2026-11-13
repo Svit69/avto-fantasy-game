@@ -6,7 +6,7 @@ import { MarketStatsScrollSynchronizer } from "../services/MarketStatsScrollSync
 import { PlayerCatalogApiClient } from "../services/PlayerCatalogApiClient.js";
 import { PlayerFactory } from "../services/PlayerFactory.js"; import { PlayerProfileCalendarPresenter } from "../services/PlayerProfileCalendarPresenter.js"; import { PlayerSelectionStatsCoordinator } from "../services/PlayerSelectionStatsCoordinator.js"; import { PlayerTourPointsCoordinator } from "../services/PlayerTourPointsCoordinator.js";
 import { RosterFactory } from "../services/RosterFactory.js"; import { RosterPersistenceCoordinator } from "../services/RosterPersistenceCoordinator.js";
-import { RosterSubmissionApiClient } from "../services/RosterSubmissionApiClient.js";
+import { StartupRosterApiClient } from "../services/StartupRosterApiClient.js";
 import { TourDeadlinePolicy } from "../services/TourDeadlinePolicy.js";
 import { PlayerProfileModalView } from "../views/PlayerProfileModalView.js"; import { AuthGateController } from "./AuthGateController.js"; import { DeadlineCountdownController } from "./DeadlineCountdownController.js";
 import { ManagerMenuController } from "./ManagerMenuController.js"; import { MonthSelectAvailabilityController } from "./MonthSelectAvailabilityController.js";
@@ -22,12 +22,12 @@ export class AppController {
     });
   }
   async #initializeAuthorizedApplication(authProfile) {
-    const rosterFactory = new RosterFactory(); const rosterApiClient = new RosterSubmissionApiClient();
+    const rosterFactory = new RosterFactory(); const rosterApiClient = new StartupRosterApiClient();
     const calendarApiClient = new FantasyCalendarApiClient(); const deadlinePolicy = new TourDeadlinePolicy();
     await new InitialTourSelectionService(calendarApiClient, rosterApiClient, deadlinePolicy.tourSchedulePolicy).applyInitialTourSelection(this.rootElement.querySelector(".month-select"));
     const players = new PlayerFactory().createPlayersFromCatalog(await new PlayerCatalogApiClient(INITIAL_PLAYERS).loadPlayerCatalog()); const selectionStats = new PlayerSelectionStatsCoordinator(); const tourPoints = new PlayerTourPointsCoordinator(undefined, calendarApiClient); await Promise.all([selectionStats.applySelectionStats(players, this.#getSelectedMonth()), tourPoints.applyTourPoints(players, this.#getSelectedMonth())]);
     const persistence = new RosterPersistenceCoordinator(rosterFactory, rosterApiClient, calendarApiClient, deadlinePolicy);
-    const teamRoster = await persistence.createInitialRoster(players, this.#getSelectedMonth());
+    const teamRoster = await persistence.createInitialRoster(players, this.#getSelectedMonth()).finally(() => rosterApiClient.finishStartupLoading());
     await new MonthSelectAvailabilityController(this.rootElement, calendarApiClient, deadlinePolicy.tourSchedulePolicy).applyAvailableTourOptions();
     const viewFactory = new ApplicationViewFactory();
     const rosterDomRenderer = viewFactory.createRosterDomRenderer(this.rootElement, teamRoster);
