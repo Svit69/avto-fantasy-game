@@ -4,10 +4,11 @@ export class OnboardingProgressStore {
   }
 
   isOnboardingCompleted() {
-    return localStorage.getItem(this.storageKey) === "yes";
+    try { return localStorage.getItem(this.storageKey) === "yes"; } catch { return Boolean(this.completed); }
   }
 
   markOnboardingCompleted() {
-    localStorage.setItem(this.storageKey, "yes");
+    this.completed = true;
+    try { localStorage.setItem(this.storageKey, "yes"); } catch {}
   }
 }

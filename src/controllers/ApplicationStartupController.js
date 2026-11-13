@@ -3,6 +3,9 @@ export class ApplicationStartupController {
   async initialize(initializeAuthorizedApplication) {
     this.shellRenderer.renderApplicationShell(this.rootElement);
     try { await initializeAuthorizedApplication(); this.shellRenderer.completeLoading(); }
-    catch { this.shellRenderer.failLoading(); }
+    catch (error) {
+      console.warn("application_startup_failed", { code: /^[a-z_]+$/.test(error?.message || "") ? error.message : "startup_failed", statusCode: error?.statusCode || null });
+      this.shellRenderer.failLoading();
+    }
   }
 }

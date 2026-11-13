@@ -21,5 +21,9 @@ try {
   fixture.window.Telegram.WebApp.initData = "forged";
   fixture.respondWith(() => new Response("{}", { status: 401 }));
   assert.equal((await new TelegramAuthorizationService().verifyAuthorization()).reason, "invalid_init_data");
+  fixture.respondWith(() => new Response("{}", { status: 502 }));
+  const previousRequests = fixture.requests.length;
+  assert.equal((await new TelegramAuthorizationService().verifyAuthorization()).reason, "network_error");
+  assert.equal(fixture.requests.length - previousRequests, 3);
   console.log("Telegram Desktop fragment auth before SDK, signed identity priority and unsafe profile rejection self-test passed");
 } finally { fixture.close(); }
