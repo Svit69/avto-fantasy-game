@@ -6,12 +6,12 @@ export class DailyPlayerPointsMessageFactory {
   createMessage({ playerRows, matches, rosterBefore, rosterAfter }) {
     const rows = playerRows.sort((first, second) => second.fantasyPoints - first.fantasyPoints)
       .map((row) => this.#renderPlayerRow(row)).join("\n\n");
-    return `Вчера сыграли ваши хоккеисты:\n\n${rows}\n\nВаш результат в туре: <b>${rosterBefore} → ${rosterAfter} ФО</b>\n${this.#renderMatches(matches)}`;
+    return `Вчера сыграли ваши хоккеисты:\n\n${rows}\n\nВаш результат в туре: <b>${rosterBefore} → ${rosterAfter} ИО</b>\n${this.#renderMatches(matches)}`;
   }
 
   #renderPlayerRow(row) {
     const league = row.match.league || row.player?.league || "";
-    return `<b>${this.#escape(row.name)}${league ? ` · ${this.#escape(league)}` : ""}</b>\n${this.breakdownFormatter.formatBreakdown(row)}\nСреднее за тур: <b>${row.before} → ${row.after} ФО</b>`;
+    return `<b>${this.#escape(row.name)}${league ? ` · ${this.#escape(league)}` : ""}</b>\n${this.breakdownFormatter.formatBreakdown(row)}\nСреднее за тур: <b>${row.before} → ${row.after} ИО</b>`;
   }
 
   #renderMatches(matches) {

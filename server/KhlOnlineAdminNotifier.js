@@ -10,7 +10,7 @@ export class KhlOnlineAdminNotifier {
       final: "Финальный сбор завершён", protected: "Сохранён приоритет протокола", error: "Сбор временно не выполнен", schedule: "Изменилось время матча" };
     const score = match.score ? ` ${new AdminMatchScoreFormatter().formatInline(match.score)}` : "";
     const names = new Map(players.map((player) => [player.id, `${player.lastName} ${player.firstName}`]));
-    const stats = stage === "final" ? (result?.playerStats || []).map((stat) => `${names.get(stat.playerId) || stat.playerId}: ${stat.fantasyPoints} ФО`).join("\n") : "";
+    const stats = stage === "final" ? (result?.playerStats || []).map((stat) => `${names.get(stat.playerId) || stat.playerId}: ${stat.fantasyPoints} ИО`).join("\n") : "";
     const start = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Yekaterinburg", dateStyle: "short", timeStyle: "short" }).format(new Date(match.scheduledAt || calendarMatch.startsAt));
     const text = `${this.configuration.league} онлайн: ${titles[stage.split(":")[0]]}\n${match.homeTeam} - ${match.awayTeam}${score}\nНачало: ${start} (Екб)\nID: ${calendarMatch[this.configuration.gameIdField]}\n${stats}\n${details}`.trim();
     for (const adminId of this.adminIds.map(String).filter(Boolean)) {

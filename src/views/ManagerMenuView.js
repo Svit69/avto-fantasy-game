@@ -16,7 +16,7 @@ export class ManagerMenuView {
           <strong data-manager-place aria-live="polite">${profile.monthlyPlace || "—"}</strong>
         </section>
         <section class="manager-menu-help">
-          <button type="button" data-open-scoring-guide>Как начисляются ФО</button>
+          <button type="button" data-open-scoring-guide>Как начисляются ИО</button>
         </section>
       </aside>
     `;

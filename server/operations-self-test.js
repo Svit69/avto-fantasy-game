@@ -2,3 +2,4 @@ for (const file of ["queue", "body", "monitor", "worker", "vhl-alert", "client",
 await import("./telegram-desktop-self-test.js");
 await import("./startup-retry-self-test.js");
 await import("./startup-storage-assets-self-test.js");
+await import("./game-terminology-self-test.js");

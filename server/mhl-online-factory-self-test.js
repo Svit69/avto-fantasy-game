@@ -19,7 +19,7 @@ const result = { match, playerStats: [{ playerId: "gamzakov", fantasyPoints: 13 
 await service.notifier.notifyOnce(calendarMatch, "final", result, players, "Не найдены в базе: Привалов Егор");
 await service.notifier.notifyOnce(calendarMatch, "final", result, players);
 assert.equal(messages.length, 1); assert.match(messages[0].text, /МХЛ онлайн/); assert.match(messages[0].text, /ID: 903207/);
-assert.match(messages[0].text, /Гамзаков Михаил: 13 ФО/); assert.match(messages[0].text, /Привалов Егор/);
+assert.match(messages[0].text, /Гамзаков Михаил: 13 ИО/); assert.match(messages[0].text, /Привалов Егор/);
 await new KhlOnlineAdminNotifier({ botClient, notificationRepository, adminIds: ["test-admin"] })
   .notifyOnce({ ...calendarMatch, khlGameId: "902107" }, "final", result, players);
 assert.equal(messages.length, 2); assert.equal(sent.size, 2);

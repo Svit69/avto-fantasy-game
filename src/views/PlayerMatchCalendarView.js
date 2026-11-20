@@ -37,7 +37,7 @@ export class PlayerMatchCalendarView {
     return `<span>${match.homeTeam}</span>${this.#renderLogo(home.logoPath, match.homeTeam)}<time><b>${this.dateTimeFormatter.formatMatchDate(match.startsAt)}</b><b>${this.dateTimeFormatter.formatMatchTime(match.startsAt)}</b></time>${this.#renderLogo(away.logoPath, match.awayTeam)}<span>${match.awayTeam}</span>`;
   }
 
-  #renderTileScore(match) { return match.playerMatchStats ? `<em>${match.playerMatchStats.fantasyPoints} ФО</em>` : ""; }
+  #renderTileScore(match) { return match.playerMatchStats ? `<em>${match.playerMatchStats.fantasyPoints} ИО</em>` : ""; }
   #getOpponentForPlayer(player, match) { return this.teamResolver.resolveOpponentTeam(player, match); }
   #findTourTitle(calendar, tourId) { return calendar.tours.find((tour) => tour.id === tourId)?.title ?? "Тур"; }
   #getTeamDetails(match, teamName, player) { return match.homeTeam === teamName ? match.homeTeamDetails || this.#getPlayerTeamDetails(player, teamName) : match.awayTeamDetails || this.#getPlayerTeamDetails(player, teamName); }

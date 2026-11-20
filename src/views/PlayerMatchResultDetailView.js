@@ -21,10 +21,10 @@ export class PlayerMatchResultDetailView {
 
   #renderStatRows(player, stats) {
     return this.statRowFactory.createRows(player, stats)
-      .map((item) => `<div><dt>${item.label}</dt><dd>${item.points} ФО</dd></div>`).join("");
+      .map((item) => `<div><dt>${item.label}</dt><dd>${item.points} ИО</dd></div>`).join("");
   }
 
   #renderTotal(stats) {
-    return `<div class="profile-match-total"><dt>Итого</dt><dd>${stats.fantasyPoints} ФО</dd></div>`;
+    return `<div class="profile-match-total"><dt>Итого</dt><dd>${stats.fantasyPoints} ИО</dd></div>`;
   }
 }

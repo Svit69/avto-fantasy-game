@@ -15,7 +15,7 @@ const result = { match, playerStats: [{ playerId: "galkin", fantasyPoints: 66 }]
 await notifier.notifyOnce(calendarMatch, "final", result, players);
 await notifier.notifyOnce(calendarMatch, "final", result, players);
 assert.equal(messages.length, 2); assert.match(messages[0].payload.text, /4:0/);
-assert.match(messages[0].payload.text, /Галкин Владимир: 66 ФО/);
+assert.match(messages[0].payload.text, /Галкин Владимир: 66 ИО/);
 fail = true;
 await assert.rejects(() => notifier.notifyOnce(calendarMatch, "interim", result), /429/);
 assert.equal([...sent].some((key) => key.endsWith(":interim")), false);

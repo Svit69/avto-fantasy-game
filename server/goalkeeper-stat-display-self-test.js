@@ -21,9 +21,9 @@ const fantasyPoints = new GoalkeeperFantasyPointsCalculator().calculateMatchFant
 const match = { homeTeam: "МХК Авто", awayTeam: "Соперник", playerMatchStats: { ...stats, homeScore: 3, awayScore: 2, fantasyPoints } };
 const before = structuredClone(match);
 const html = new PlayerMatchResultDetailView().render(goalkeeper, match, "/home.png", "/away.png");
-assert.match(html, /<dt>1 передача<\/dt><dd>30 ФО<\/dd>/);
-assert.match(html, /<dt>1 гол<\/dt><dd>100 ФО<\/dd>/);
-assert.ok(html.includes(`<dt>Итого</dt><dd>${fantasyPoints} ФО</dd>`));
+assert.match(html, /<dt>1 передача<\/dt><dd>30 ИО<\/dd>/);
+assert.match(html, /<dt>1 гол<\/dt><dd>100 ИО<\/dd>/);
+assert.ok(html.includes(`<dt>Итого</dt><dd>${fantasyPoints} ИО</dd>`));
 assert.deepEqual(match, before);
 const forwardRows = factory.createRows({ getPosition: () => "нападающий" }, { goals: 1, assists: 2 });
 assert.deepEqual(forwardRows, [{ label: "1 гол", points: 50 }, { label: "2 передачи", points: 60 }]);

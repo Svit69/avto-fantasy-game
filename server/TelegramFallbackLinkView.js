@@ -4,7 +4,7 @@ export class TelegramFallbackLinkView {
   }
 
   renderFallbackLink(chatId, url) {
-    return { ...this.#message(chatId, `Вход в Авто Фэнтези через браузер:\n\n${url}\n\nЕсли кнопка не видна, скопируйте ссылку в адресную строку браузера. Ссылка персональная, не пересылайте её другим.`, [[{ text: "Открыть в браузере", url }]]), link_preview_options: { is_disabled: true } };
+    return { ...this.#message(chatId, `Вход в «Собери состав» через браузер:\n\n${url}\n\nЕсли кнопка не видна, скопируйте ссылку в адресную строку браузера. Ссылка персональная, не пересылайте её другим.`, [[{ text: "Открыть в браузере", url }]]), link_preview_options: { is_disabled: true } };
   }
 
   renderRegistrationRequired(chatId) {

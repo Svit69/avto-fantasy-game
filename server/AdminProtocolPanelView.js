@@ -30,8 +30,8 @@ export class AdminProtocolPanelView {
 
   renderImportResult(chatId, result) {
     const match = result.match;
-    const rows = result.playerStats.map((stat) => `${stat.playerName || stat.playerId}: ${stat.fantasyPoints} ФО`).join("\n");
-    return this.#message(chatId, `Протокол обработан\n${match.homeTeam} - ${match.awayTeam}\n${this.scoreFormatter.format(match.score)}\n${match.scheduledAt || "Дата не найдена"}\n\nФО игроков:\n${rows || "Нет привязанных игроков"}`, [[{ text: "В меню", callback_data: "admin:menu" }]]);
+    const rows = result.playerStats.map((stat) => `${stat.playerName || stat.playerId}: ${stat.fantasyPoints} ИО`).join("\n");
+    return this.#message(chatId, `Протокол обработан\n${match.homeTeam} - ${match.awayTeam}\n${this.scoreFormatter.format(match.score)}\n${match.scheduledAt || "Дата не найдена"}\n\nИО игроков:\n${rows || "Нет привязанных игроков"}`, [[{ text: "В меню", callback_data: "admin:menu" }]]);
   }
 
   #message(chatId, text, inline_keyboard = null) {

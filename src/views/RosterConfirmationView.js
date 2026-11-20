@@ -14,7 +14,7 @@ export class RosterConfirmationView {
         </ol>
         <div class="roster-confirmation-actions">
           <button type="button" data-close-roster-confirmation>Понятно</button>
-          <button type="button" data-open-scoring-guide>Как начисляются ФО</button>
+          <button type="button" data-open-scoring-guide>Как начисляются ИО</button>
         </div>
       </section>`;
   }

@@ -6,7 +6,7 @@ const factory = new TourResultMessageFactory();
 const leader = { userId: "123", name: "Анна <Иванова> & Co", place: 1, points: 186, username: "manager_1", phone: "+79991234567", email: "anna@example.test" };
 const result = { title: "Ноябрьский тур", leaders: [leader] };
 const winner = factory.createWinnerMessage(result, leader);
-assert(winner.includes("1-е место") && winner.includes("186 ФО"));
+assert(winner.includes("1-е место") && winner.includes("186 ИО"));
 assert(winner.includes("&lt;Иванова&gt; &amp;"));
 assert(!winner.includes(leader.phone) && !winner.includes(leader.email), "Private contact data must not be sent to the winner");
 const admin = factory.createAdminMessages(result).join("\n");

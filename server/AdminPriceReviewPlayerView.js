@@ -4,7 +4,7 @@ export class AdminPriceReviewPlayerView {
     const lastPage = Math.max(0, Math.ceil(players.length / 10) - 1);
     const page = Math.max(0, Math.min(lastPage, Math.floor(Number(requestedPage) || 0)));
     const selected = players.slice(page * 10, page * 10 + 10);
-    const text = [`Все игроки · сезон ${report.season}`, "Средние ФО: последние 5 / последние 10 / сезон. В скобках — число сыгранных матчей.",
+    const text = [`Все игроки · сезон ${report.season}`, "Средние ИО: последние 5 / последние 10 / сезон. В скобках — число сыгранных матчей.",
       ...selected.map((item) => this.#formatPlayer(item)), `Страница ${page + 1}/${lastPage + 1}`].join("\n\n");
     const navigation = [];
     if (page > 0) navigation.push({ text: "Назад", callback_data: `admin:price_review_players:${page - 1}` });

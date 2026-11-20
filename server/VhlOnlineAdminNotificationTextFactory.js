@@ -7,7 +7,7 @@ export class VhlOnlineAdminNotificationTextFactory {
   }
 
   createInterimResultText(match, result) {
-    return `ВХЛ онлайн: промежуточный сбор выполнен\n${this.#createMatchLine(match)}\nСобытий: ${result.eventsReceived}\nФО-записей: ${result.pointEntriesCreated}`;
+    return `ВХЛ онлайн: промежуточный сбор выполнен\n${this.#createMatchLine(match)}\nСобытий: ${result.eventsReceived}\nИО-записей: ${result.pointEntriesCreated}`;
   }
 
   createFinalCollectionText(match, result) {

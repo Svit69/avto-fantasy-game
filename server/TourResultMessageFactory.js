@@ -4,10 +4,10 @@ export class TourResultMessageFactory {
   constructor(formatter = new TelegramHtmlTextFormatter(), contacts = new TourResultContactFormatter()) { Object.assign(this, { formatter, contacts }); }
   createWinnerMessage(result, winner) {
     const shared = result.leaders.filter((entry) => entry.place === 1).length > 1;
-    return `<b>Поздравляем с победой, ${this.formatter.escapeText(winner.name)}!</b>\n\nТур «${this.formatter.escapeText(result.title)}» завершён. ${shared ? "Вы разделили" : "Вы заняли"} <b>1-е место</b> в итоговой таблице!\n\nРезультат вашего состава: <b>${winner.points} ФО</b>.\n\nСпасибо, что играете в «Собери свой состав». Увидимся в следующем туре!`;
+    return `<b>Поздравляем с победой, ${this.formatter.escapeText(winner.name)}!</b>\n\nТур «${this.formatter.escapeText(result.title)}» завершён. ${shared ? "Вы разделили" : "Вы заняли"} <b>1-е место</b> в итоговой таблице!\n\nРезультат вашего состава: <b>${winner.points} ИО</b>.\n\nСпасибо, что играете в «Собери состав». Увидимся в следующем туре!`;
   }
   createAdminMessages(result) {
-    const header = `<b>Итоги тура «${this.formatter.escapeText(result.title, 80)}»</b>\nТОП-3 места и контакты участников. При равных ФО место разделяется.\n\n`;
+    const header = `<b>Итоги тура «${this.formatter.escapeText(result.title, 80)}»</b>\nТОП-3 места и контакты участников. При равных ИО место разделяется.\n\n`;
     if (!result.leaders.length) return [`${header}Участников в таблице нет.`];
     const messages = []; let current = header;
     for (const entry of result.leaders) {

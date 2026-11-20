@@ -13,7 +13,7 @@ export class DailyFantasyBreakdownFormatter {
     const entries = this.#eventDefinitions().filter(({ key }) => Number(row[key] || 0)).map((definition) => this.#formatEvent(row, definition));
     const rawPoints = entries.reduce((sum, entry) => sum + entry.points, 0);
     const multiplier = this.multiplierPolicy.resolveFantasyPointMultiplier({ league: row.match.league, team: row.player?.team });
-    return [...entries.map((entry) => entry.text), `${rawPoints} × ${this.#formatMultiplier(multiplier)} = <b>${row.fantasyPoints} ФО за матч</b>`].join("\n");
+    return [...entries.map((entry) => entry.text), `${rawPoints} × ${this.#formatMultiplier(multiplier)} = <b>${row.fantasyPoints} ИО за матч</b>`].join("\n");
   }
 
   #formatEvent(row, definition) {

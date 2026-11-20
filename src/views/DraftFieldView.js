@@ -8,7 +8,7 @@ export class DraftFieldView {
       <main class="scroll-area">
         <section class="draft-page">
           <div class="title-block">
-            <h1 class="draft-title">ФЭНТЕЗИ СОСТАВ</h1>
+            <h1 class="draft-title">МОЯ КОМАНДА</h1>
             <p class="draft-subtitle">СОБЕРИ СОСТАВ</p>
             ${this.#renderDeadlineCountdown(teamRoster)}
           </div>
