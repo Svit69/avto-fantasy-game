@@ -4,7 +4,7 @@ export class CalendarProtocolIdBackfillPolicy {
     if (!stored) return seed;
     if (!seed.onlineProtocolId || seed.league !== "ВХЛ") return stored;
     const previousId = VHL_PREVIOUS_MATCH_PROTOCOL_IDS[seed.id];
-    const obsoleteId = previousId && String(stored.onlineProtocolId) === previousId && String(seed.onlineProtocolId) === String(Number(previousId) + 1);
+    const obsoleteId = stored.onlineProtocolIdSource !== "admin" && previousId && String(stored.onlineProtocolId) === String(Number(previousId) + 1) && String(seed.onlineProtocolId) === previousId;
     if (stored.onlineProtocolId && !obsoleteId) return stored;
     const sameTeams = ["id", "league", "featuredTeam", "homeTeam", "awayTeam"].every((field) =>
       typeof seed[field] === "string" && seed[field] && seed[field] === stored[field]);

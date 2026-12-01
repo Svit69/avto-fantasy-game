@@ -17,6 +17,9 @@
 .standings-current-pin { margin: 8px 12px 10px; padding: 12px; border-color: rgba(240, 31, 45, 0.7); background: linear-gradient(180deg, rgba(132, 15, 14, 0.78), rgba(29, 29, 30, 0.88)); cursor: pointer; }
 .standings-current-pin > small { grid-column: 2 / 4; color: rgba(253, 255, 255, 0.66); text-align: left; }
 .standings-table { padding: 0 12px 22px; }
+.standings-scopes { display: flex; padding: 12px; gap: 8px; }
+.standings-scopes button { flex: 1; min-height: 44px; border: 1px solid #666; border-radius: 4px; background: transparent; color: #fff; font: inherit; }
+.standings-scopes button[aria-pressed="true"] { background: #840F0E; border-color: #b82a29; }
 .is-current-user { border-color: rgba(240, 31, 45, 0.78); box-shadow: 0 0 18px rgba(240, 31, 45, 0.22); }
 .standings-empty { display: grid; gap: 8px; padding: 42px 24px 56px; text-align: center; }
 .standings-empty b { font-size: 22px; text-transform: uppercase; }

@@ -13,8 +13,9 @@ export class StandingsController {
   connectStandingsActions() {
     this.rootElement.addEventListener("click", (event) => this.#handleStandingsAction(event));
   }
-
   async #handleStandingsAction(event) {
+    const scope = event.target.closest("[data-standings-scope]");
+    if (scope) return this.loader.loadMonth(this.getSelectedMonth(), scope.dataset.standingsScope);
     if (event.target.closest("[data-open-standings]")) return this.#openStandings();
     if (event.target.closest("[data-retry-standings]")) return this.#openStandings();
     if (event.target.closest("[data-more-standings]")) return this.loader.loadNextPage(this.standings);
@@ -22,7 +23,6 @@ export class StandingsController {
     if (event.target.closest("[data-back-standings]")) return this.#renderStandings();
     if (event.target.closest("[data-view-manager-roster]")) return this.#openManagerRoster(event);
   }
-
   #openStandings() {
     document.body.classList.add("is-standings-open");
     this.standings = null;

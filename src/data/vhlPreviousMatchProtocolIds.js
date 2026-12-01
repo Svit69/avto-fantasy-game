@@ -1,4 +1,4 @@
-// Only these obsolete seed values may be replaced in existing calendars.
+// Original IDs used to undo the erroneous +1 upgrade for these exact matches.
 export const VHL_PREVIOUS_MATCH_PROTOCOL_IDS = {
   "match-2026-12-01-gornyak-toros": "904415",
   "match-2026-12-03-gornyak-izhstal": "904423",

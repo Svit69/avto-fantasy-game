@@ -19,7 +19,7 @@ for (const [onlineProtocolId, date, homeTeam, awayTeam, time] of VHL_DECEMBER_PR
   const [polled] = new VhlOnlineActiveMatchSelector().findActiveMatches({ matches: [backfilled] }, Date.parse(match.startsAt));
   assert.equal(polled.onlineGameId, onlineProtocolId);
 }
-const match = CALENDAR_MATCHES.find((item) => item.onlineProtocolId === "904494");
+const match = CALENDAR_MATCHES.find((item) => item.onlineProtocolId === "904493");
 for (const awayTeam of ["Динамо СПб", "ДИНАМО СПБ", "ХК «Динамо СПб»"]) {
   guard.validate({ homeTeam: match.homeTeam, awayTeam, scheduledAt: match.startsAt }, match);
 }

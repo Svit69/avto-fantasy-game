@@ -19,7 +19,7 @@ export class PostgresCalendarRepository {
   async updateMatchOnlineProtocolId(matchId, onlineProtocolId) {
     const match = (await this.listMatches()).find((item) => item.id === matchId);
     if (!match) throw new Error("calendar_match_not_found");
-    return this.matches.upsertRecord(matchId, { ...match, onlineProtocolId: String(onlineProtocolId) });
+    return this.matches.upsertRecord(matchId, { ...match, onlineProtocolId: String(onlineProtocolId), onlineProtocolIdSource: "admin" });
   }
 
   #merge(seedRecords, storedRecords) {

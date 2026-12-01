@@ -8,7 +8,7 @@ export class CompetitionGroupPolicy {
     const own = this.resolveGroup(user);
     if (!requested) return own;
     if (!["public", "staff", "all"].includes(requested)) throw Object.assign(Error("invalid_standings_scope"), { statusCode: 400 });
-    if (requested !== own && !this.isAdministrator(user.id)) throw Object.assign(Error("standings_scope_forbidden"), { statusCode: 403 });
+    if (requested !== own && !(own === "staff" && requested === "all") && !this.isAdministrator(user.id)) throw Object.assign(Error("standings_scope_forbidden"), { statusCode: 403 });
     return requested;
   }
 }

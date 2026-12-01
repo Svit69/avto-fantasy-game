@@ -15,6 +15,7 @@ assert.deepEqual(calculator.createMonthlyStandings(rosters, users, points, "test
 assert.equal(calculator.createMonthlyStandings(rosters, users, points, "test", "1", "all").entries.length, 4);
 assert.equal(policy.resolveScope(users[0]), "staff"); assert.equal(policy.resolveScope(users[1]), "staff");
 assert.equal(policy.resolveScope(users[2]), "public"); assert.equal(policy.resolveScope(users[0], "all"), "all");
+assert.equal(policy.resolveScope(users[1], "all"), "all");
 for (const [user, scope] of [[users[1], "public"], [users[2], "staff"], [users[2], "all"]]) {
   assert.throws(() => policy.resolveScope(user, scope), { statusCode: 403 });
 }

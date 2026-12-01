@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { StandingsScopeView } from "../src/views/StandingsScopeView.js";
+import { StandingsModalLoader } from "../src/controllers/StandingsModalLoader.js";
+const view = new StandingsScopeView();
+assert.equal(view.render({}), "");
+const html = view.render({ scope: "staff", availableScopes: ["staff", "all"] });
+assert.match(html, /data-standings-scope="staff" aria-pressed="true"/);
+assert.match(html, /data-standings-scope="all" aria-pressed="false"/);
+const calls = []; let current;
+const root = { innerHTML: "", querySelector() { return null; } };
+const client = { async loadMonthlyStandings(...args) {
+  calls.push(args); return { month: "next", scope: args[4], entries: [], nextOffset: args[2] ? null : 50, version: "test", offset: args[2] || 0 };
+} };
+const loader = new StandingsModalLoader(client, { renderLoading() { return "Loading"; } }, () => root, (report) => { current = report; });
+await loader.loadMonth("next", "all");
+assert.deepEqual(calls[0], ["next", false, 0, "", "all"]);
+await loader.loadNextPage(current);
+assert.deepEqual(calls[1], ["next", false, 50, "test", "all"]);
+await loader.loadMonth("next"); assert.equal(calls[2][4], "");
+console.log("Competition scope controls, pagination scope preservation and default reopening self-test passed");

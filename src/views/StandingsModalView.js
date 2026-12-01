@@ -1,3 +1,4 @@
+import { StandingsScopeView } from "./StandingsScopeView.js";
 export class StandingsModalView {
   renderLoading(month) { return this.#renderStatus(month, '<span role="status">Загрузка таблицы…</span>'); }
   renderError(month) { return this.#renderStatus(month, '<b role="alert">Не удалось загрузить таблицу</b><button type="button" data-retry-standings>Повторить</button>'); }
@@ -9,7 +10,7 @@ export class StandingsModalView {
     return `<div class="standings-scrim" data-close-standings></div>
       <section class="standings-modal" role="dialog" aria-modal="true" aria-label="Таблица менеджеров">
         <header><button type="button" data-close-standings>×</button><span>${standings.month}</span><h2>Таблица</h2></header>
-        ${this.#renderBody(standings)}
+        ${new StandingsScopeView().render(standings)}${this.#renderBody(standings)}
       </section>`;
   }
 

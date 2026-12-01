@@ -18,6 +18,7 @@ export class StandingsController {
     const scope = new CompetitionGroupPolicy().resolveScope(user, params.get("scope"));
     const report = await this.reports.loadMonthlyReport(month, scope);
     const standings = new StandingsPageFactory().createResponse(report, profile.id, params);
+    if (new CompetitionGroupPolicy().resolveGroup(user) === "staff") Object.assign(standings, { scope, availableScopes: ["staff", "all"] });
     return this.jsonResponder.sendJson(response, 200, { ok: true, standings });
   }
 }

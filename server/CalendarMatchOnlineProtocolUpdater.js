@@ -1,7 +1,7 @@
 export class CalendarMatchOnlineProtocolUpdater {
   createUpdatedCalendar(calendar, matchId, onlineProtocolId) {
     const match = this.#findMatch(calendar, matchId);
-    const updatedMatch = { ...match, onlineProtocolId: String(onlineProtocolId) };
+    const updatedMatch = { ...match, onlineProtocolId: String(onlineProtocolId), onlineProtocolIdSource: "admin" };
     return { calendar: { ...calendar, matches: this.#replaceMatch(calendar.matches, updatedMatch) }, match: updatedMatch };
   }
 

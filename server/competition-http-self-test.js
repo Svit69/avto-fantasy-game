@@ -23,7 +23,7 @@ try {
   assert.equal((await read(3, "&summary=1")).standings.currentUser.userId, "3");
   assert.equal((await read(1)).standings.totalEntries, 2); assert.equal((await read(3)).standings.totalEntries, 2);
   assert.equal((await read(1, "&scope=all")).standings.totalEntries, 3);
-  for (const id of [2, 3]) assert.equal((await read(id, "&scope=all")).status, 403);
+  assert.equal((await read(2, "&scope=all")).status, 403); assert.equal((await read(3, "&scope=all")).standings.totalEntries, 3);
   assert.equal((await read(3, "&scope=public")).status, 403);
   assert.ok(!JSON.stringify(main).includes("competitionGroup"));
   const webhook = async (update_id, value, userId = 1) => {

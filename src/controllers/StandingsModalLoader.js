@@ -2,12 +2,12 @@ export class StandingsModalLoader {
   #version = 0;
   #loadingMore = null;
   constructor(apiClient, view, getRoot, onLoaded) { Object.assign(this, { apiClient, view, getRoot, onLoaded }); }
-  async loadMonth(month) {
+  async loadMonth(month, scope = "") {
     const version = ++this.#version;
     this.#loadingMore = null;
     this.getRoot().innerHTML = this.view.renderLoading(month);
     try {
-      const standings = await this.apiClient.loadMonthlyStandings(month);
+      const standings = await this.apiClient.loadMonthlyStandings(month, false, 0, "", scope);
       if (version === this.#version) this.onLoaded(standings);
     } catch {
       if (version === this.#version) this.getRoot().innerHTML = this.view.renderError(month);
@@ -20,7 +20,7 @@ export class StandingsModalLoader {
     const root = this.getRoot(); const button = root.querySelector("[data-more-standings]");
     if (button) button.disabled = true;
     try {
-      const page = await this.apiClient.loadMonthlyStandings(current.month, false, current.nextOffset, current.version);
+      const page = await this.apiClient.loadMonthlyStandings(current.month, false, current.nextOffset, current.version, current.scope || "");
       if (version !== this.#version) return;
       const scrollTop = root.querySelector(".standings-modal")?.scrollTop || 0;
       const entries = page.offset === 0 ? page.entries : [...new Map([...current.entries, ...page.entries].map((entry) => [entry.userId, entry])).values()];
