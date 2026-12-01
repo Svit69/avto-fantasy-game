@@ -1,7 +1,11 @@
+import { VHL_PREVIOUS_MATCH_PROTOCOL_IDS } from "../src/data/vhlPreviousMatchProtocolIds.js";
 export class CalendarProtocolIdBackfillPolicy {
   mergeRecord(seed, stored) {
     if (!stored) return seed;
-    if (stored.onlineProtocolId || !seed.onlineProtocolId || seed.league !== "ВХЛ") return stored;
+    if (!seed.onlineProtocolId || seed.league !== "ВХЛ") return stored;
+    const previousId = VHL_PREVIOUS_MATCH_PROTOCOL_IDS[seed.id];
+    const obsoleteId = previousId && String(stored.onlineProtocolId) === previousId && String(seed.onlineProtocolId) === String(Number(previousId) + 1);
+    if (stored.onlineProtocolId && !obsoleteId) return stored;
     const sameTeams = ["id", "league", "featuredTeam", "homeTeam", "awayTeam"].every((field) =>
       typeof seed[field] === "string" && seed[field] && seed[field] === stored[field]);
     const seedStart = Date.parse(seed.startsAt);

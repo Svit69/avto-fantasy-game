@@ -39,3 +39,4 @@ await import("./calendar-protocol-backfill-self-test.js");
 await import("./vhl-december-protocol-self-test.js");
 await import("./vhl-january-protocol-self-test.js");
 await import("./calendar-start-time-correction-self-test.js");
+await import("./vhl-protocol-id-correction-self-test.js");

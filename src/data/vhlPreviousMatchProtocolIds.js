@@ -1,0 +1,20 @@
+// Only these obsolete seed values may be replaced in existing calendars.
+export const VHL_PREVIOUS_MATCH_PROTOCOL_IDS = {
+  "match-2026-12-01-gornyak-toros": "904415",
+  "match-2026-12-03-gornyak-izhstal": "904423",
+  "match-2026-12-05-gornyak-olimpiya": "904429",
+  "match-2026-12-10-gornyak-magnitka": "904448",
+  "match-2026-12-13-gornyak-yuzhny-ural": "904463",
+  "match-2026-12-17-gornyak-khimik": "904480",
+  "match-2026-12-19-gornyak-zvezda": "904485",
+  "match-2026-12-21-gornyak-dynamo-spb": "904493",
+  "match-2026-12-23-gornyak-ska-vmf": "904504",
+  "match-2027-01-07-gornyak-bars": "904539",
+  "match-2027-01-09-gornyak-neftyanik": "904545",
+  "match-2027-01-11-gornyak-csk-vvs": "904551",
+  "match-2027-01-20-gornyak-kaluga": "904591",
+  "match-2027-01-22-gornyak-akm": "904598",
+  "match-2027-01-24-gornyak-ryazan-vdv": "904609",
+  "match-2027-01-29-gornyak-dynamo-altai": "904638",
+  "match-2027-01-31-gornyak-metallurg-nk": "904646",
+};
