@@ -16,6 +16,7 @@ try {
   assert.equal((await dispatcher.dispatchNotificationJobs([job])).failed, 1);
   assert.equal(await dispatcher.sentRepository.hasNotificationBeenSent("1", job.key), false, "HTTP 200 with Telegram ok:false is not a successful delivery");
   accepted = true;
+  await dispatcher.textDelivery.journal.write(job, { status: "rejected", retryAt: 0 });
   assert.equal((await dispatcher.dispatchNotificationJobs([job])).sent, 1);
   dispatcher = new DraftNotificationDispatcher(bot, new NotificationSentRepository(file), logger, limiter);
   assert.equal((await dispatcher.dispatchNotificationJobs([job])).skipped, 1);

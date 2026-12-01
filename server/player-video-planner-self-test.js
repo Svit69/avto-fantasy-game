@@ -9,6 +9,7 @@ const roster = { userId: "1", month: "Ноябрь", slots: players.map((player)
 let catalogReads = 0;
 let rosters = [roster];
 const planner = new PlayerVideoNotificationPlanner({ rosterRepository: { listRosters: async () => rosters },
+  historyStore: { readHistory: async () => ({ users: {} }) },
   playerCatalogRepository: { listPlayers: async () => { catalogReads++; return players; } } });
 const users = [{ id: "1", status: "active" }, { id: "2", status: "blocked" }, { id: "3", status: "active" }];
 assert.deepEqual(await planner.createNotificationJobs({ tours: [tour] }, users, deadline - 1), []);

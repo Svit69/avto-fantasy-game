@@ -8,7 +8,7 @@ export class DailyPlayerPointsDigestBuilder {
     const impact = this.impactCalculator.calculateImpact({ roster: this.#findRoster(rosters, user, month), month, matchDate, calendar, matchDatabase });
     const impactedRows = rows.map((row) => ({ ...row, ...(impact.players.get(row.playerId) || { before: 0, after: 0 }) }));
     return { userId: user.id, key: `daily-player-points:${notificationDate}:${user.id}`, parseMode: "HTML",
-      text: this.messageFactory.createMessage({ playerRows: impactedRows, matches: this.#findRowMatches(rows), rosterBefore: impact.before, rosterAfter: impact.after }) };
+      text: this.messageFactory.createMessage({ playerRows: impactedRows, matches: this.#findRowMatches(rows), rosterBefore: impact.before, rosterAfter: impact.after, matchDate }) };
   }
 
   #createSummaryRows(summary, roster, playersById) {
@@ -23,7 +23,7 @@ export class DailyPlayerPointsDigestBuilder {
   }
 
   #findRoster(rosters, user, month) {
-    return rosters.find((roster) => roster.userId === String(user.id) && roster.month === month && roster.status !== "editing");
+    return rosters.find((roster) => String(roster.userId) === String(user.id) && roster.month === month && roster.status !== "editing");
   }
 
   #findRowMatches(rows) {

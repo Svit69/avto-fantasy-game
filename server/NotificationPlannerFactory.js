@@ -20,7 +20,7 @@ export class NotificationPlannerFactory {
       this.#createTourAvailabilityPlanner(windowMs),
       this.createTourResultPlanner(),
       new PlayerVideoNotificationPlanner({ rosterRepository, playerCatalogRepository: this.storage.createPlayerCatalogRepository() }),
-      new DailyPlayerPointsNotificationPlanner({ rosterRepository, windowMs,
+      new DailyPlayerPointsNotificationPlanner({ rosterRepository, windowMs: Number(process.env.DAILY_POINTS_WINDOW_MS || 86400000),
         matchDataRepository: this.storage.createMatchDataRepository(),
         playerCatalogRepository: this.storage.createPlayerCatalogRepository() }),
     ]);

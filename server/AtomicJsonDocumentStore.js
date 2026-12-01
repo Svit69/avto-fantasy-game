@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import lockfile from "proper-lockfile";
+import { AtomicFileReplacement } from "./AtomicFileReplacement.js";
 
 export class AtomicJsonDocumentStore {
   constructor(filePath) { this.filePath = filePath; }
@@ -21,7 +22,7 @@ export class AtomicJsonDocumentStore {
       const document = await this.readDocument(); const result = mutate(document);
       if (result !== null) {
         await fs.writeFile(temporary, JSON.stringify(document), "utf8");
-        await fs.rename(temporary, this.filePath);
+        await new AtomicFileReplacement().replaceFile(temporary, this.filePath);
       }
       return result;
     } finally { try { await fs.rm(temporary, { force: true }); } finally { await release(); } }

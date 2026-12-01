@@ -22,6 +22,7 @@ try {
   const dispatch = () => new DraftNotificationDispatcher(bot, new NotificationSentRepository(sentPath), logger, { async waitForNextDeliverySlot() {} });
   assert.equal((await dispatch().dispatchNotificationJobs(jobs)).failed, 1);
   successful = true;
+  await dispatch().textDelivery.journal.write(jobs[0], { status: "rejected", retryAt: 0 });
   assert.equal((await dispatch().dispatchNotificationJobs(jobs)).sent, 1);
   assert.equal((await dispatch().dispatchNotificationJobs(jobs)).skipped, 1); assert.equal(sends, 2);
   fixture.players[0].price = 25;

@@ -3,3 +3,8 @@ await import("./telegram-desktop-self-test.js");
 await import("./startup-retry-self-test.js");
 await import("./startup-storage-assets-self-test.js");
 await import("./game-terminology-self-test.js");
+await import("./notification-reliability-self-test.js");
+await import("./atomic-file-replacement-self-test.js");
+await import("./daily-notification-recovery-self-test.js");
+await import("./notification-audit-self-test.js");
+await import("./daily-notification-worker-self-test.js");

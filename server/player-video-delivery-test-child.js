@@ -9,4 +9,4 @@ const bot = { callJson: async () => {
   return { ok: true };
 } };
 const delivery = new VideoNoteNotificationDelivery(bot, { info: () => {}, warn: () => {} }, new RuntimeStateStore(directory));
-await delivery.deliver({ userId: "cross-process", key: "one-tour", playerId: "p", videoNote: "file" });
+await delivery.deliver({ userId: "cross-process", key: process.argv[3] || "one-tour", playerId: "p", videoNote: "file" });

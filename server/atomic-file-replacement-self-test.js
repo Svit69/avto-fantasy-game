@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import { AtomicFileReplacement } from "./AtomicFileReplacement.js";
+let calls = 0;
+await new AtomicFileReplacement(async () => { if (++calls < 3) throw Object.assign(Error("busy"), { code: "EPERM" }); }, "win32").replaceFile("temporary", "target");
+assert.equal(calls, 3);
+calls = 0;
+await assert.rejects(new AtomicFileReplacement(async () => { calls++; throw Object.assign(Error("missing"), { code: "ENOENT" }); }, "win32").replaceFile("temporary", "target"), { code: "ENOENT" });
+assert.equal(calls, 1);
+await assert.rejects(new AtomicFileReplacement(async () => { throw Object.assign(Error("denied"), { code: "EPERM" }); }, "linux").replaceFile("temporary", "target"), { code: "EPERM" });
+console.log("Atomic document replacement retries only transient Windows sharing failures and never deletes the original self-test passed");

@@ -1,31 +1,21 @@
-import fs from "node:fs/promises";
-import path from "node:path";
+import { AtomicJsonDocumentStore } from "./AtomicJsonDocumentStore.js";
 
 export class NotificationSentRepository {
-  constructor(filePath) { this.filePath = filePath; }
+  constructor(filePath) { this.filePath = filePath; this.store = new AtomicJsonDocumentStore(filePath); }
 
   async hasNotificationBeenSent(userId, notificationKey) {
-    const records = await this.#readRecords();
+    const records = (await this.store.readDocument()).records || [];
     return records.some((record) => record.userId === String(userId) && record.key === notificationKey);
   }
 
   async markNotificationAsSent(userId, notificationKey) {
-    const records = await this.#readRecords();
-    records.push({ userId: String(userId), key: notificationKey, sentAt: new Date().toISOString() });
-    await this.#writeRecords(records);
+    await this.store.mutateDocument((document) => {
+      document.records ||= [];
+      if (!document.records.some((record) => record.userId === String(userId) && record.key === notificationKey))
+        document.records.push({ userId: String(userId), key: notificationKey, sentAt: new Date().toISOString() });
+    });
   }
-
-  async #readRecords() {
-    try {
-      const payload = JSON.parse(await fs.readFile(this.filePath, "utf8"));
-      return Array.isArray(payload.records) ? payload.records : [];
-    } catch {
-      return [];
-    }
-  }
-
-  async #writeRecords(records) {
-    await fs.mkdir(path.dirname(this.filePath), { recursive: true });
-    await fs.writeFile(this.filePath, JSON.stringify({ records }, null, 2), "utf8");
+  async listNotificationsByUser(userId) {
+    return ((await this.store.readDocument()).records || []).filter((record) => record.userId === String(userId));
   }
 }

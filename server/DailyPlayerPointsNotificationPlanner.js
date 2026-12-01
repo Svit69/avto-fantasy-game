@@ -12,6 +12,7 @@ export class DailyPlayerPointsNotificationPlanner {
   }
 
   async createNotificationJobs(calendar, users, now = Date.now()) {
+    if (process.env.DAILY_POINTS_NOTIFICATIONS_ENABLED === "false") return [];
     const dueWindow = this.timePolicy.createDueWindow(now);
     if (!dueWindow) return [];
     const [rosters, matchDatabase, players] = await Promise.all([

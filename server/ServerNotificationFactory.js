@@ -9,9 +9,9 @@ import { RosterChangeNotificationService } from "./RosterChangeNotificationServi
 import { StorageDriverFactory } from "./StorageDriverFactory.js";
 import { PlayerVideoNotificationPlanner } from "./PlayerVideoNotificationPlanner.js";
 import { RosterPriceWorkerFactory } from "./RosterPriceWorkerFactory.js";
+import { DailyPlayerPointsWorkerFactory } from "./DailyPlayerPointsWorkerFactory.js";
 export class ServerNotificationFactory {
   constructor(rootDirectory, botClient, logger) { Object.assign(this, { rootDirectory, botClient, logger }); }
-
   createDraftNotificationWorker(remindersOnly = false) {
     const storage = this.#createStorageFactory(); const userRepository = storage.createUserRepository();
     const calendarRepository = storage.createCalendarRepository();
@@ -36,13 +36,13 @@ export class ServerNotificationFactory {
     return new DraftNotificationWorker({ userRepository: storage.createUserRepository(), calendarRepository: storage.createCalendarRepository(),
       planner: new NotificationPlannerFactory(storage).createTourResultPlanner(), dispatcher: this.#createDispatcher(), logger: this.logger });
   }
-
+  createDailyPlayerPointsNotificationWorker() { return new DailyPlayerPointsWorkerFactory().createWorker(this.#createStorageFactory(), this.#createDispatcher(), this.logger); }
   #createDispatcher() {
     const limit = Number(process.env.NOTIFICATION_RATE_LIMIT_PER_SECOND || 20);
-    const batchSize = Number(process.env.NOTIFICATION_BATCH_SIZE || 500);
+    const batchSize = Number(process.env.NOTIFICATION_BATCH_SIZE || 500), durationMs = Number(process.env.NOTIFICATION_BATCH_MAX_MS || 60000);
     const storage = this.#createStorageFactory();
     const sentRepository = storage.createNotificationSentRepository() || new NotificationSentRepository(this.#storagePath(process.env.NOTIFICATION_DATABASE_PATH || "storage/notifications.json"));
-    return new DraftNotificationDispatcher(this.botClient, sentRepository, this.logger, new NotificationRateLimiter(limit), batchSize);
+    return new DraftNotificationDispatcher(this.botClient, sentRepository, this.logger, new NotificationRateLimiter(limit), batchSize, durationMs);
   }
 
   #createStorageFactory() { return new StorageDriverFactory(this.#storagePath.bind(this)); }

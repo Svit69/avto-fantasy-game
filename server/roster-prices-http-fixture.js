@@ -5,9 +5,12 @@ import { ServerApplicationFactory } from "./ServerApplicationFactory.js";
 import { StorageDriverFactory } from "./StorageDriverFactory.js";
 import { WebLoginTokenService } from "./WebLoginTokenService.js";
 import { createRosterPriceFixture } from "./roster-prices-test-fixture.js";
+import { CALENDAR_TOURS } from "../src/data/calendarSeed.js";
 
 export async function createRosterPriceHttpFixture() {
   const fixture = await createRosterPriceFixture();
+  // Keep production seed deadlines from interleaving with this synthetic test's open tour.
+  fixture.calendar.tours = [...CALENDAR_TOURS.map((tour) => ({ ...tour, deadlineAt: new Date(fixture.now - 10 * 86400000).toISOString() })), ...fixture.calendar.tours];
   const overrides = { STORAGE_DRIVER: "json", TELEGRAM_BOT_TOKEN: "price-test-secret", USER_DATABASE_PATH: "storage/users.json",
     ROSTER_DATABASE_PATH: "storage/rosters.json", PLAYER_DATABASE_PATH: "storage/players.json", CALENDAR_DATABASE_PATH: "storage/calendar.json",
     NOTIFICATION_DATABASE_PATH: "storage/notifications.json", KHL_DATABASE_PATH: "storage/matches.json" };

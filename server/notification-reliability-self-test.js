@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { DraftNotificationDispatcher } from "./DraftNotificationDispatcher.js";
+import { NotificationSentRepository } from "./NotificationSentRepository.js";
+import { createOperationsTestWorkspace } from "./operations-test-workspace.js";
+const workspace = await createOperationsTestWorkspace();
+try {
+  const repository = new NotificationSentRepository(path.join(workspace.directory, "sent.json"));
+  const logger = { info() {}, warn() {} }, limiter = { async waitForNextDeliverySlot() {} };
+  let blocked = true, attempts = [];
+  const bot = { async callMethod(method, payload) {
+    attempts.push(payload.chat_id);
+    return Response.json(blocked && payload.chat_id === "1" ? { ok: false, error_code: 403, description: "blocked" } : { ok: true, result: { message_id: 1 } });
+  } };
+  const create = () => new DraftNotificationDispatcher(bot, repository, logger, limiter, 1);
+  const jobs = ["1", "2", "3"].map((userId) => ({ userId, key: "daily-player-points:test", text: "Test" }));
+  assert.equal((await create().dispatchNotificationJobs(jobs)).failed, 1);
+  assert.equal(await repository.hasNotificationBeenSent("1", jobs[0].key), false);
+  assert.equal((await create().dispatchNotificationJobs(jobs)).sent, 1, "A rejected first user must not starve the next batch");
+  assert.equal((await create().dispatchNotificationJobs(jobs)).sent, 1);
+  assert.deepEqual(attempts, ["1", "2", "3"]);
+  blocked = false; const resumed = create();
+  await resumed.textDelivery.journal.write(jobs[0], { status: "rejected", retryAt: 0 });
+  assert.equal((await resumed.dispatchNotificationJobs(jobs)).sent, 1);
+  assert.equal((await create().dispatchNotificationJobs(jobs)).sent, 0);
+  const rateJob = { userId: "4", key: "retry", text: "Test" };
+  const rejected = new DraftNotificationDispatcher({ callMethod: async () => Response.json({ ok: false, error_code: 429, parameters: { retry_after: 120 } }) }, repository, logger, limiter);
+  const now = Date.now(); assert.equal((await rejected.dispatchNotificationJobs([rateJob])).failed, 1);
+  const receipt = await rejected.textDelivery.journal.read(rateJob);
+  assert.ok(receipt.retryAt >= now + 120000); assert.equal((await rejected.dispatchNotificationJobs([rateJob])).skipped, 1);
+  const offlineJob = { userId: "5", key: "offline", text: "Test" };
+  const offline = new DraftNotificationDispatcher({ callMethod: async () => { throw new TypeError("network unavailable"); } }, repository, logger, limiter);
+  assert.equal((await offline.dispatchNotificationJobs([offlineJob])).failed, 1);
+  assert.equal((await offline.textDelivery.journal.read(offlineJob)).errorCode, 0);
+  await offline.textDelivery.journal.write(offlineJob, { status: "rejected", retryAt: 0 });
+  assert.equal((await create().dispatchNotificationJobs([offlineJob])).sent, 1);
+  const slow = new DraftNotificationDispatcher({ callMethod: async () => { await new Promise((resolve) => setTimeout(resolve, 120)); return Response.json({ ok: true }); } }, repository, logger, limiter, 500, 100);
+  const timed = await slow.dispatchNotificationJobs(["slow1", "slow2"].map((userId) => ({ userId, key: "slow", text: "Test" })));
+  assert.ok(timed.attempted <= 1); assert.ok(timed.limited >= 1, "A slow batch must release the shared worker lock for other notification types");
+  await Promise.all(Array.from({ length: 20 }, (_, i) => new NotificationSentRepository(repository.filePath).markNotificationAsSent(String(i), `concurrent:${i}`)));
+  assert.equal((JSON.parse(await fs.readFile(repository.filePath))).records.length, 24 + timed.sent);
+  await fs.writeFile(repository.filePath, "broken");
+  await assert.rejects(repository.hasNotificationBeenSent("1", jobs[0].key), SyntaxError);
+} finally { await workspace.close(); }
+console.log("Notification confirmed delivery, cooldown fairness, unblock recovery, Telegram 429 and atomic receipt persistence self-test passed");

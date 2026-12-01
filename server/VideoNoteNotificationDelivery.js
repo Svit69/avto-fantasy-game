@@ -2,8 +2,10 @@ import fs from "node:fs/promises";
 import crypto from "node:crypto";
 import lockfile from "proper-lockfile";
 import { RuntimeStateStore } from "./RuntimeStateStore.js";
+import { PlayerVideoHistoryStore } from "./PlayerVideoHistoryStore.js";
+import { PlayerVideoIdentity } from "./PlayerVideoIdentity.js";
 export class VideoNoteNotificationDelivery {
-  constructor(botClient, logger, store = new RuntimeStateStore()) { Object.assign(this, { botClient, logger, store }); }
+  constructor(botClient, logger, store = new RuntimeStateStore()) { Object.assign(this, { botClient, logger, store, history: new PlayerVideoHistoryStore(store) }); }
   #name(job) { return `video-delivery-${crypto.createHash("sha256").update(`${job.userId}:${job.key}`).digest("hex")}.json`; }
   async isDeliveryPending(job) {
     const receipt = await this.store.readState(this.#name(job));
@@ -16,7 +18,8 @@ export class VideoNoteNotificationDelivery {
     catch (error) { if (error.code === "ELOCKED") return "skipped"; throw error; }
     try {
       if (!await this.isDeliveryPending(job)) return "skipped";
-      const receipt = { userId: String(job.userId), key: job.key, playerId: job.playerId, attemptedAt: new Date().toISOString() };
+      if (!await this.history.reserve(job)) return "skipped";
+      const receipt = { userId: String(job.userId), key: job.key, playerId: job.playerId, videoIdentity: PlayerVideoIdentity.fromJob(job), attemptedAt: new Date().toISOString() };
       await this.store.writeState(this.#name(job), { ...receipt, status: "attempting" });
       let result;
       try { result = await this.botClient.callJson("sendVideoNote", { chat_id: job.userId, video_note: job.videoNote }); }
@@ -29,6 +32,7 @@ export class VideoNoteNotificationDelivery {
         const retryable = result.error_code === 429 || result.error_code >= 500;
         await this.store.writeState(this.#name(job), { ...receipt, status: retryable ? "rejected" : "failed", errorCode: result.error_code,
           retryAt: Date.now() + Math.max(60000, Number(result.parameters?.retry_after || 60) * 1000) });
+        await this.history.releaseRejected(job);
         this.logger.warn("player_video_delivery_rejected", { userId: job.userId, errorCode: result.error_code });
         return "failed";
       }

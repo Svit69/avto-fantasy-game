@@ -20,7 +20,7 @@ try {
   assert(results.includes("sent") && results.includes("skipped")); assert.equal(calls, 1);
   assert.equal(await new VideoNoteNotificationDelivery(bot, logger, store).deliver({ ...job, videoNote: "replacement" }), "skipped");
   assert.equal(calls, 1, "Replacing a video must not resend it for the same user and tour");
-  assert.equal(await delivery.deliver({ ...job, key: "player-video:tour-2" }), "sent");
+  assert.equal(await delivery.deliver({ ...job, key: "player-video:tour-2" }), "skipped", "The same recording must never repeat across tours");
   assert.equal(await delivery.deliver({ ...job, userId: "2" }), "sent");
   const uncertain = new VideoNoteNotificationDelivery({ callJson: async () => { throw Error("timeout"); } }, logger, store);
   const unknownJob = { ...job, userId: "unknown" };

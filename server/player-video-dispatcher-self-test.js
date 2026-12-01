@@ -2,15 +2,18 @@ import assert from "node:assert/strict";
 import { DraftNotificationDispatcher } from "./DraftNotificationDispatcher.js";
 import { VideoNoteNotificationDelivery } from "./VideoNoteNotificationDelivery.js";
 import { RuntimeStateStore } from "./RuntimeStateStore.js";
+import { TextNotificationDelivery } from "./TextNotificationDelivery.js";
+import { NotificationDeliveryJournal } from "./NotificationDeliveryJournal.js";
 import { createOperationsTestWorkspace } from "./operations-test-workspace.js";
 const workspace = await createOperationsTestWorkspace();
 try {
   const sent = []; const textReceipts = new Set(); const logger = { info: () => {}, warn: () => {} };
   const bot = { callJson: async (method, payload) => { sent.push({ method, payload }); return { ok: true }; },
-    callMethod: async (method, payload) => { sent.push({ method, payload }); return { ok: true }; } };
+    callMethod: async (method, payload) => { sent.push({ method, payload }); return Response.json({ ok: true }); } };
   const dispatcher = new DraftNotificationDispatcher(bot, { hasNotificationBeenSent: async (id, key) => textReceipts.has(`${id}:${key}`),
     markNotificationAsSent: async (id, key) => { textReceipts.add(`${id}:${key}`); } }, logger, { waitForNextDeliverySlot: async () => {} }, 1);
   dispatcher.videoDelivery = new VideoNoteNotificationDelivery(bot, logger, new RuntimeStateStore(workspace.directory));
+  dispatcher.textDelivery = new TextNotificationDelivery(bot, dispatcher.sentRepository, logger, new NotificationDeliveryJournal(null, new RuntimeStateStore(workspace.directory)));
   const jobs = [1, 2].map((id) => ({ userId: id, key: "tour", playerId: "p", videoNote: "file" }));
   assert.equal((await dispatcher.dispatchNotificationJobs(jobs)).sent, 1);
   const resumed = await dispatcher.dispatchNotificationJobs(jobs);
