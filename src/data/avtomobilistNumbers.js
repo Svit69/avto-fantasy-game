@@ -1,4 +1,5 @@
 export const AVTOMOBILIST_NUMBERS = Object.freeze({
+  olson: 25,
   golyshev: 15,
   sprong: 11,
   alikin: 18,

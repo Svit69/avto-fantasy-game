@@ -9,3 +9,4 @@ await import("./daily-notification-recovery-self-test.js");
 await import("./notification-audit-self-test.js");
 await import("./daily-notification-worker-self-test.js");
 await import("./competition-self-test.js");
+await import("./player-olson-self-test.js");

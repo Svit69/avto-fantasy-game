@@ -2,6 +2,7 @@ import { ROSTER_POSITIONS } from "./positions.js";
 
 export function createAvtomobilistPlayers(factory) {
   return [
+    factory.createAvtomobilistPlayer("Кайл", "Олсон", "olson", ROSTER_POSITIONS.forward, 14, "kyle_olson"),
     factory.createAvtomobilistPlayer("Анатолий", "Голышев", "golyshev", ROSTER_POSITIONS.forward, 17, "anatoly_golyshev"),
     factory.createAvtomobilistPlayer("Даниэль", "Спронг", "sprong", ROSTER_POSITIONS.forward, 22, "daniel_sprong"),
     factory.createAvtomobilistPlayer("Максим", "Денежкин", "denezhkin", ROSTER_POSITIONS.forward, 15, "maxim_denezhkin"),
