@@ -2,6 +2,7 @@ import { TourResultSnapshotService } from "./TourResultSnapshotService.js";
 import { TourResultMessageFactory } from "./TourResultMessageFactory.js";
 import { AuthorizedTelegramAppUrlFactory } from "./AuthorizedTelegramAppUrlFactory.js";
 import { WebLoginTokenService } from "./WebLoginTokenService.js";
+import { CompetitionGroupPolicy } from "./CompetitionGroupPolicy.js";
 export class TourResultNotificationPlanner {
   constructor({ service, messageFactory = new TourResultMessageFactory(), adminIds = (process.env.TELEGRAM_ADMIN_IDS || "").split(","), ...repositories }) {
     Object.assign(this, { service: service || new TourResultSnapshotService(repositories), messageFactory, adminIds });
@@ -20,7 +21,7 @@ export class TourResultNotificationPlanner {
       if (result.phase !== "final") continue;
       for (const recipient of result.leaders.filter((entry) => [1, 2, 3].includes(entry.place))) {
         const user = users.find((item) => String(item.id) === String(recipient.userId) && item.status !== "blocked");
-        if (!user) continue;
+        if (!user || new CompetitionGroupPolicy().resolveGroup(user) !== "public") continue;
         const url = new AuthorizedTelegramAppUrlFactory(new WebLoginTokenService(process.env.TELEGRAM_BOT_TOKEN))
           .createAuthorizedAppUrl(process.env.TELEGRAM_WEB_APP_URL || "http://localhost:3000", user);
         // Keep the legacy per-user key to avoid repeating first-place congratulations.

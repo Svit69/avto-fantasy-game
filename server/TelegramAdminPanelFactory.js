@@ -17,14 +17,15 @@ import { VhlOnlineMatchCatalog } from "./VhlOnlineMatchCatalog.js";
 import { VhlOnlineProtocolRegistrationService } from "./VhlOnlineProtocolRegistrationService.js";
 import { FutureRosterPriceService } from "./FutureRosterPriceService.js";
 import { AdminVhlMatchReviewController } from "./AdminVhlMatchReviewController.js";
+import { AdminCompetitionControllerFactory } from "./AdminCompetitionControllerFactory.js";
 export class TelegramAdminPanelFactory {
   constructor({ rootDirectory, logger }) { Object.assign(this, { rootDirectory, logger }); }
   createAdminPanel({ botClient, userRepository, playerCatalogRepository, rosterRepository, calendarRepository }) {
     const context = new AdminViewContextFactory().createViewContext();
     const mutationService = this.#createMutationService(context.view, botClient, userRepository, rosterRepository, playerCatalogRepository, calendarRepository);
     const routeHandler = new AdminPanelRouteHandler({ ...context, userRepository, playerCatalogRepository, rosterRepository, mutationService,
-      playerDirectoryController: new AdminPlayerDirectoryController(playerCatalogRepository),
-      playerVideoController: new AdminPlayerVideoController({ playerCatalogRepository, stateStore: context.stateStore,
+      competitionController: new AdminCompetitionControllerFactory().createController({ userRepository, rosterRepository, playerCatalogRepository, calendarRepository, matchDataRepository: new KhlServiceFactory(this.rootDirectory).createRepository() }, this.logger),
+      playerDirectoryController: new AdminPlayerDirectoryController(playerCatalogRepository), playerVideoController: new AdminPlayerVideoController({ playerCatalogRepository, stateStore: context.stateStore,
         testController: new AdminPlayerVideoTestController({ playerCatalogRepository, calendarRepository, rosterRepository }) }),
       priceReviewController: new AdminPriceReviewController({ stateStore: context.stateStore, playerCatalogRepository, calendarRepository,
         matchDataRepository: new KhlServiceFactory(this.rootDirectory).createRepository() }),

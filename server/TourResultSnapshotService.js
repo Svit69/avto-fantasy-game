@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { KhlMatchDataQueryService } from "./KhlMatchDataQueryService.js";
 import { MonthlyPlayerPointsCalculator } from "./MonthlyPlayerPointsCalculator.js";
-import { StandingsCalculator } from "./StandingsCalculator.js";
+import { CompetitionStandingsCalculator } from "./CompetitionStandingsCalculator.js";
 import { TourResultReadinessPolicy } from "./TourResultReadinessPolicy.js";
 import { TourResultStateStore } from "./TourResultStateStore.js";
 import { OperationalSettings } from "./OperationalSettings.js";
@@ -9,7 +9,7 @@ export class TourResultSnapshotService {
   constructor({ rosterRepository, playerCatalogRepository, matchDataRepository, stateStore = new TourResultStateStore(), settleMs = OperationalSettings.readNumber("TOUR_RESULTS_SETTLE_MS", 1800000, 0) }) {
     Object.assign(this, { rosterRepository, playerCatalogRepository, stateStore, settleMs,
       query: new KhlMatchDataQueryService(matchDataRepository), readiness: new TourResultReadinessPolicy(),
-      pointsCalculator: new MonthlyPlayerPointsCalculator(), standingsCalculator: new StandingsCalculator() });
+      pointsCalculator: new MonthlyPlayerPointsCalculator(), standingsCalculator: new CompetitionStandingsCalculator() });
   }
   async readFinalResult(tour, calendar, users, now) {
     const saved = await this.stateStore.readTourState(tour.id);

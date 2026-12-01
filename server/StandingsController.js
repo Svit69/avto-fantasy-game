@@ -1,9 +1,10 @@
 import { MonthlyStandingsReportService } from "./MonthlyStandingsReportService.js";
 import { StandingsPageFactory } from "./StandingsPageFactory.js";
+import { CompetitionGroupPolicy } from "./CompetitionGroupPolicy.js";
 
 export class StandingsController {
   constructor(options) {
-    Object.assign(this, { jsonResponder: options.jsonResponder, profileResolver: options.profileResolver,
+    Object.assign(this, { jsonResponder: options.jsonResponder, profileResolver: options.profileResolver, userRepository: options.userRepository,
       reports: options.reports || new MonthlyStandingsReportService(options) });
   }
 
@@ -13,7 +14,9 @@ export class StandingsController {
     if (!profile) return this.jsonResponder.sendJson(response, 401, { error: "invalid_init_data" });
     const params = new URL(request.url, `http://${request.headers.host}`).searchParams;
     const month = params.get("month") || "Сентябрь";
-    const report = await this.reports.loadMonthlyReport(month);
+    const user = await this.userRepository?.findUserById(profile.id) || { id: profile.id };
+    const scope = new CompetitionGroupPolicy().resolveScope(user, params.get("scope"));
+    const report = await this.reports.loadMonthlyReport(month, scope);
     const standings = new StandingsPageFactory().createResponse(report, profile.id, params);
     return this.jsonResponder.sendJson(response, 200, { ok: true, standings });
   }

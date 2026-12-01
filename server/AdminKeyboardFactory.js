@@ -1,6 +1,7 @@
 export class AdminKeyboardFactory {
   createMenuKeyboard() {
     return [[{ text: "Зарегистрированные пользователи", callback_data: "admin:users" }],
+      [{ text: "Участники и таблицы", callback_data: "admin:competition" }],
       [{ text: "База хоккеистов", callback_data: "admin:players:0" }],
       [{ text: "Кружки хоккеистов", callback_data: "admin:video_list:0" }],
       [{ text: "Помощник стоимости", callback_data: "admin:price_review:0" }],
@@ -25,7 +26,6 @@ export class AdminKeyboardFactory {
     ]);
     return [...playerRows, this.#createPaginationRow(page, players.length, pageSize), [{ text: "В меню", callback_data: "admin:menu" }]];
   }
-
   createPlayerKeyboard(playerId) {
     return [[{ text: "Изменить цену", callback_data: `admin:price:${playerId}` }],
       [{ text: "Кружок игрока", callback_data: `admin:video_player:${playerId}` }],

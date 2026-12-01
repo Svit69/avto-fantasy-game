@@ -4,6 +4,7 @@ export class AdminRouteParser {
     if (update.message?.text?.startsWith("/cancel")) return this.#parseMessage(update.message, { type: "cancel" });
     if (update.message?.text?.startsWith("/admin")) return this.#parseMessage(update.message, { type: "menu" });
     if (update.message?.text?.startsWith("/users")) return this.#parseMessage(update.message, { type: "users" });
+    if (/^\/participant(?:@\w+)?(?:\s|$)/i.test(update.message?.text || "")) return this.#parseMessage(update.message, { type: "competition_user", playerId: update.message.text.replace(/^\/participant(?:@\w+)?\s*/i, "").trim() });
     if (update.message?.text?.startsWith("/players")) return this.#parseMessage(update.message, { type: "players", page: 0 });
     if (update.message?.text?.startsWith("/rosters")) return this.#parseRosterMessage(update.message);
     if (update.message?.text?.startsWith("/vhl_online")) return this.#parseMessage(update.message, { type: "vhl_online" });

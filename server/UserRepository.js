@@ -1,20 +1,20 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import { UserEntity } from "./UserEntity.js";
+import { AtomicJsonDocumentStore } from "./AtomicJsonDocumentStore.js";
+import { CompetitionGroupPolicy } from "./CompetitionGroupPolicy.js";
 
 export class UserRepository {
   constructor(filePath) {
-    this.filePath = filePath;
+    this.filePath = filePath; this.store = new AtomicJsonDocumentStore(filePath);
   }
 
   async upsertUser(user) {
-    const users = await this.#readUsers();
-    const current = users.find((item) => item.id === user.id);
-    const nextUser = current ? current.mergeProfile(user.toJSON()) : user;
-    const nextUsers = users.filter((item) => item.id !== nextUser.id);
-    nextUsers.push(nextUser);
-    await this.#writeUsers(nextUsers);
-    return nextUser;
+    return this.store.mutateDocument((document) => {
+      document.users ||= [];
+      const current = document.users.find((item) => String(item.id) === String(user.id));
+      const next = current ? new UserEntity(current).mergeProfile(user.toJSON()) : user;
+      document.users = [...document.users.filter((item) => String(item.id) !== String(next.id)), next.toJSON()];
+      return next;
+    });
   }
 
   async findUserById(id) {
@@ -26,16 +26,16 @@ export class UserRepository {
   }
 
   async #readUsers() {
-    try {
-      const payload = JSON.parse(await fs.readFile(this.filePath, "utf8"));
-      return Array.isArray(payload.users) ? payload.users.map((user) => new UserEntity(user)) : [];
-    } catch {
-      return [];
-    }
+    return ((await this.store.readDocument()).users || []).map((user) => new UserEntity(user));
   }
-
-  async #writeUsers(users) {
-    await fs.mkdir(path.dirname(this.filePath), { recursive: true });
-    await fs.writeFile(this.filePath, JSON.stringify({ users }, null, 2), "utf8");
+  async updateCompetitionGroup(userId, group, expectedGroup) {
+    new CompetitionGroupPolicy().validateGroup(group);
+    return this.store.mutateDocument((document) => {
+      const user = document.users?.find((user) => String(user.id) === String(userId));
+      if (!user) return null;
+      if (expectedGroup && (user.competitionGroup || "public") !== expectedGroup) throw Object.assign(Error("competition_group_changed"), { statusCode: 409 });
+      user.competitionGroup = group;
+      return new UserEntity(user);
+    });
   }
 }

@@ -8,6 +8,7 @@ export class UserEntity {
     this.avatar = data.avatar || "";
     this.created_at = data.created_at || new Date().toISOString();
     this.status = data.status || "active";
+    this.competitionGroup = data.competitionGroup === "staff" ? "staff" : "public";
   }
 
   mergeProfile(profile) {
@@ -21,12 +22,13 @@ export class UserEntity {
       avatar: profile.avatar || this.avatar,
       created_at: this.created_at,
       status: profile.status || this.status,
+      competitionGroup: this.competitionGroup,
     });
   }
 
   toJSON() {
-    const { id, name, username, phone, email, avatar, created_at, status } = this;
-    return { id, name, username, phone, email, avatar, created_at, status };
+    const { id, name, username, phone, email, avatar, created_at, status, competitionGroup } = this;
+    return { id, name, username, phone, email, avatar, created_at, status, competitionGroup };
   }
 
   #shouldReplaceStoredName(name) {

@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import { createOperationsTestWorkspace } from "./operations-test-workspace.js";
+import { UserEntity } from "./UserEntity.js";
+import { UserRepository } from "./UserRepository.js";
+import { PostgresUserRepository } from "./PostgresUserRepository.js";
+import { CompetitionMembershipService } from "./CompetitionMembershipService.js";
+import { CompetitionGroupPolicy } from "./CompetitionGroupPolicy.js";
+const workspace = await createOperationsTestWorkspace();
+try {
+  const repository = new UserRepository(path.join(workspace.directory, "users.json")); let invalidations = 0;
+  const membership = new CompetitionMembershipService(repository, null, new CompetitionGroupPolicy(["1"]), { async invalidateReports() { invalidations++; } });
+  await repository.upsertUser(new UserEntity({ id: 2, name: "User", phone: "123", email: "private@test.local" }));
+  await assert.rejects(() => membership.transferUser("2", "staff", "public", "2"), { statusCode: 403 });
+  await membership.transferUser("2", "staff", "public", "1");
+  assert.equal(invalidations, 1);
+  await Promise.all(Array.from({ length: 10 }, (_, index) => repository.upsertUser(new UserEntity({ id: 2, name: `User ${index}`, competitionGroup: "public" }))));
+  const saved = await repository.findUserById(2);
+  assert.equal(saved.competitionGroup, "staff"); assert.equal(saved.phone, "123"); assert.equal(saved.email, "private@test.local");
+  await assert.rejects(() => membership.transferUser("2", "public", "public", "1"), { statusCode: 409 });
+  await assert.rejects(() => membership.transferUser("1", "public", "staff", "1"), { statusCode: 403 });
+  await membership.transferUser("2", "public", "staff", "1");
+  await repository.upsertUser(new UserEntity({ id: 2, competitionGroup: "staff" }));
+  assert.equal((await repository.findUserById(2)).competitionGroup, "public");
+  assert.equal(await membership.transferUser("99", "staff", "public", "1"), null);
+  const queries = []; const database = { async query(sql, values) { queries.push({ sql, values }); return { rows: [{ payload: { id: "2", competitionGroup: "staff" } }] }; } };
+  const postgres = new PostgresUserRepository(database);
+  assert.equal((await postgres.upsertUser(new UserEntity({ id: 2 }))).competitionGroup, "staff");
+  assert.match(queries.at(-1).sql, /coalesce\(users.payload->'competitionGroup'/);
+  await postgres.updateCompetitionGroup("2", "staff", "public");
+  assert.deepEqual(queries.at(-1).values, ["2", "staff", "public"]); assert.match(queries.at(-1).sql, /jsonb_set/);
+  database.query = async (sql) => ({ rows: sql.startsWith("update") ? [] : [{ payload: { id: "2" } }] });
+  await assert.rejects(() => postgres.updateCompetitionGroup("2", "staff", "public"), { statusCode: 409 });
+  console.log("Competition atomic membership, login preservation, forged profiles and PostgreSQL query contract self-test passed");
+} finally { await workspace.close(); }

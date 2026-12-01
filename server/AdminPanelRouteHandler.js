@@ -4,6 +4,7 @@ export class AdminPanelRouteHandler {
   async executeRoute(source) {
     this.stateStore?.clearState(source.chatId);
     const route = source.route;
+    if (route.type.startsWith("competition")) return this.competitionController.executeRoute(source);
     if (route.type === "menu") return this.pendingActionController.renderMenuAndClearState(source.chatId);
     if (route.type === "cancel") return this.pendingActionController.cancelPendingAction(source.chatId);
     if (route.type === "users") return this.view.renderUsers(source.chatId, await this.userRepository.listUsers());
