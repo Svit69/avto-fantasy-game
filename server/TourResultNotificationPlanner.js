@@ -18,12 +18,13 @@ export class TourResultNotificationPlanner {
         jobs.push(...this.#adminJobs(tour.id, [this.messageFactory.createPendingMessage(tour, result.missing)], "pending"));
       }
       if (result.phase !== "final") continue;
-      for (const winner of result.leaders.filter((entry) => entry.place === 1)) {
-        const user = users.find((item) => String(item.id) === String(winner.userId) && item.status !== "blocked");
+      for (const recipient of result.leaders.filter((entry) => [1, 2, 3].includes(entry.place))) {
+        const user = users.find((item) => String(item.id) === String(recipient.userId) && item.status !== "blocked");
         if (!user) continue;
         const url = new AuthorizedTelegramAppUrlFactory(new WebLoginTokenService(process.env.TELEGRAM_BOT_TOKEN))
           .createAuthorizedAppUrl(process.env.TELEGRAM_WEB_APP_URL || "http://localhost:3000", user);
-        jobs.push({ userId: winner.userId, key: `tour-result:${tour.id}:winner`, text: this.messageFactory.createWinnerMessage(result, winner), parseMode: "HTML", verifyTelegramResult: true,
+        // Keep the legacy per-user key to avoid repeating first-place congratulations.
+        jobs.push({ userId: recipient.userId, key: `tour-result:${tour.id}:winner`, text: this.messageFactory.createPrizeMessage(result, recipient), parseMode: "HTML", verifyTelegramResult: true,
           replyMarkup: { inline_keyboard: [[{ text: "Открыть приложение", web_app: { url } }]] } });
       }
       jobs.push(...this.#adminJobs(tour.id, this.messageFactory.createAdminMessages(result), "top3"));

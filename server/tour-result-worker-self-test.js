@@ -21,13 +21,14 @@ try {
   const bot = { callMethod: async (_method, payload) => { deliveries.push(payload); return new Response('{"ok":true}'); } };
   const factory = () => new ServerNotificationFactory(workspace.directory, bot, { info: () => {}, warn: () => {} });
   const result = await factory().createTourResultNotificationWorker().processDueNotifications(scenario.end);
-  assert.equal(result.sent, 3, "Two tied winners and one administrator must receive results");
-  assert.deepEqual(deliveries.map((message) => String(message.chat_id)), ["1", "2", "99"]);
+  assert.equal(result.sent, 4, "Two tied first-place users, a third-place user and an administrator must receive results");
+  assert.deepEqual(deliveries.map((message) => String(message.chat_id)), ["1", "2", "3", "99"]);
   assert(!deliveries[0].text.includes(scenario.users[0].phone));
-  assert(deliveries[2].text.includes(scenario.users[0].phone));
+  assert(deliveries[2].text.includes("3-е место") && !deliveries[2].text.includes(scenario.users[0].phone));
+  assert(deliveries[3].text.includes(scenario.users[0].phone));
   const repeated = await factory().createTourResultNotificationWorker().processDueNotifications(scenario.end + 1000);
-  assert.equal(repeated.sent, 0); assert.equal(repeated.skipped, 3);
-  assert.equal(deliveries.length, 3, "Recreated factory/worker must not repeat successful notifications");
+  assert.equal(repeated.sent, 0); assert.equal(repeated.skipped, 4);
+  assert.equal(deliveries.length, 4, "Recreated factory/worker must not repeat successful notifications");
 } finally {
   for (const [key, value] of Object.entries(previous)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
   await workspace.close();

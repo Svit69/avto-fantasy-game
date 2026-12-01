@@ -15,7 +15,7 @@ try {
   const before = await fs.readdir(workspace.directory);
   const report = await new NotificationUserAudit(storage, store).readReport("1");
   assert.equal(report.recentAttempts[0].errorCode, 403); assert.equal(report.rosters.length, 1);
-  assert.equal(report.prizeRecipients, "first_place_only"); assert.ok(!JSON.stringify(report).includes("secret-phone"));
+  assert.equal(report.prizeRecipients, "top_three_places_including_ties"); assert.ok(!JSON.stringify(report).includes("secret-phone"));
   assert.deepEqual(await fs.readdir(workspace.directory), before, "Audit must not create activation state, history, jobs or deliveries");
   const repository = new PostgresNotificationSentRepository({ query: async (sql, params) => {
     assert.match(sql, /where user_id=\$1/); assert.deepEqual(params, ["1"]); return { rows: [{ key: "sent" }] };

@@ -5,14 +5,21 @@ import { UserEntity } from "./UserEntity.js";
 const factory = new TourResultMessageFactory();
 const leader = { userId: "123", name: "Анна <Иванова> & Co", place: 1, points: 186, username: "manager_1", phone: "+79991234567", email: "anna@example.test" };
 const result = { title: "Ноябрьский тур", leaders: [leader] };
-const winner = factory.createWinnerMessage(result, leader);
+const winner = factory.createPrizeMessage(result, leader);
 assert(winner.includes("1-е место") && winner.includes("186 ИО"));
 assert(winner.includes("&lt;Иванова&gt; &amp;"));
 assert(!winner.includes(leader.phone) && !winner.includes(leader.email), "Private contact data must not be sent to the winner");
 const admin = factory.createAdminMessages(result).join("\n");
 assert(admin.includes(leader.phone) && admin.includes(leader.email) && admin.includes("@manager_1"));
 assert(admin.includes('href="tg://user?id=123"'));
-assert(factory.createWinnerMessage({ ...result, leaders: [leader, { ...leader, userId: "456" }] }, leader).includes("разделили"));
+assert(factory.createPrizeMessage({ ...result, leaders: [leader, { ...leader, userId: "456" }] }, leader).includes("разделили"));
+for (const place of [2, 3]) {
+  const recipient = { ...leader, place };
+  const message = factory.createPrizeMessage({ ...result, leaders: [recipient] }, recipient);
+  assert(message.includes(`${place}-е место`) && message.includes("призовым местом") && message.includes("Вы заняли"));
+  assert(!message.includes(leader.phone) && !message.includes(leader.email));
+  assert(factory.createPrizeMessage({ ...result, leaders: [recipient, { ...recipient, userId: "456" }] }, recipient).includes("Вы разделили"));
+}
 assert(factory.createAdminMessages({ ...result, leaders: [{ ...leader, phone: "", email: "", username: "" }] })[0].includes("не указан"));
 const many = Array.from({ length: 100 }, (_, index) => ({ ...leader, userId: String(index + 1), name: "&".repeat(200), phone: "<".repeat(200), email: ">".repeat(200) }));
 const parts = factory.createAdminMessages({ title: "&".repeat(200), leaders: many });

@@ -22,7 +22,7 @@ Daily player reports also run automatically inside the HTTP server every minute,
 To inspect one user's delivery history without sending anything: `npm run notifications:audit -- --user TELEGRAM_ID`.
 Back up `storage/runtime` (or `RUNTIME_STATE_DIRECTORY`), including `text-delivery-*.json`, `video-delivery-*.json` and `player-video-history.json`. Do not delete these files to retry messages.
 Text transport failures are retried with backoff; Telegram cannot guarantee exactly-once delivery after a lost response. Video deliveries remain conservative and do not retry an uncertain acceptance.
-Tour congratulations target first place only; the top-three contact report goes to administrators. Tour completion requires all final match data and a stable result snapshot.
+Tour congratulations target all users ranked first, second or third, including ties; the top-three contact report goes only to administrators. Tour completion requires all final match data and a stable result snapshot. Existing first-place receipts remain valid and prevent repeat congratulations.
 
 If Telegram reports `Connection timed out`, make sure nginx proxies
 `/api/telegram-webhook` to Node.js and restart PM2 after pulling changes.

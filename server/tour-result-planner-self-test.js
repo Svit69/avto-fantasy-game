@@ -16,8 +16,9 @@ try {
   assert.deepEqual(await planner.createNotificationJobs(calendar, users, end - 1), []);
   const jobs = await planner.createNotificationJobs(calendar, users, end);
   const winners = jobs.filter((job) => job.key.endsWith(":winner"));
-  assert.deepEqual(winners.map((job) => job.userId), ["1", "2"], "All shared first-place users must receive congratulations");
-  assert(winners.every((job) => job.text.includes("разделили") && !job.text.includes(users[0].phone)));
+  assert.deepEqual(winners.map((job) => job.userId), ["1", "2", "3"], "All users with a top-three place must receive congratulations");
+  assert(winners.slice(0, 2).every((job) => job.text.includes("разделили")));
+  assert(winners[2].text.includes("3-е место") && winners.every((job) => !job.text.includes(users[0].phone)));
   const reports = jobs.filter((job) => job.key.includes(":admin:top3:"));
   assert.deepEqual(reports.map((job) => job.userId), ["99", "100"]);
   assert(reports.every((job) => job.text.includes(users[0].phone) && job.text.includes(users[2].email) && !job.text.includes(users[3].email)));
