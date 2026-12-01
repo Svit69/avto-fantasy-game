@@ -33,6 +33,7 @@ export function createGornyakPlayers(factory) {
     factory.createGornyakPlayer("Ярослав", "Трофимов", "trofimov", ROSTER_POSITIONS.defender, 9, "yaroslav_trofimov"),
     factory.createGornyakPlayer("Георгий", "Кайгородов", "kaigorodov", ROSTER_POSITIONS.defender, 8, "georgy_kaigorodov"),
     factory.createGornyakPlayer("Артем", "Щучинов", "shchuchinov", ROSTER_POSITIONS.defender, 12, "artem_shchuchinov"),
+    factory.createGornyakPlayer("Кирилл", "Капустин", "kapustin", ROSTER_POSITIONS.goalkeeper, 10, "kirill_kapustin"),
     factory.createGornyakPlayer("Лоренс", "Зинаддин", "zinaddin", ROSTER_POSITIONS.goalkeeper, 11, "lorens_zinaddin"),
     factory.createGornyakPlayer("Павел", "Ромашкин", "romashkin", ROSTER_POSITIONS.goalkeeper, 7, "pavel_romashkin"),
     factory.createGornyakPlayer("Никита", "Тулинов", "tulinov", ROSTER_POSITIONS.goalkeeper, 6, "nikita_tulinov"),

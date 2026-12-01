@@ -1,4 +1,5 @@
 export const GORNYAK_NUMBERS = Object.freeze({
+  kapustin: 33,
   alekseev: 70,
   boykov: 54,
   borisov: 32,
